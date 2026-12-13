@@ -1,0 +1,279 @@
+:root {
+  --crust: rgba(6, 6, 8, 0.50);
+  --base: rgba(12, 12, 15, 0.78);
+  --mantle: rgb(16, 16, 20);
+  --popup: rgba(12, 12, 15, 0.94);
+  --line: rgba(212, 212, 218, 0.12);
+  --sheen: rgba(212, 212, 218, 0.30);
+  --text: #d4d4da;
+  --subtext: #8e8e99;
+  --dim: #5c5c66;
+  --accent: #a8c0d6;
+  --wash: rgba(168, 192, 214, 0.14);
+
+  --px: 2px;
+  --notch: 4px;
+  --bar-h: 30px;
+  --gap: 6px;
+  --pixel-font: "Terminus (TTF)", "JetBrainsMono Nerd Font", monospace;
+
+  --clip-full: polygon(
+    0 var(--notch), var(--notch) var(--notch), var(--notch) 0,
+    calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
+    100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%,
+    var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch))
+  );
+  --clip-top: polygon(
+    0 var(--notch), var(--notch) var(--notch), var(--notch) 0,
+    calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch),
+    100% 100%, 0 100%
+  );
+
+  --tab-min-height: 28px !important;
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-color: var(--text) !important;
+  --lwt-accent-color: transparent !important;
+  --arrowpanel-background: var(--popup) !important;
+  --arrowpanel-color: var(--text) !important;
+  --arrowpanel-border-color: var(--line) !important;
+  --urlbarView-hover-background: var(--wash) !important;
+  --urlbarView-highlight-background: var(--wash) !important;
+  --urlbarView-highlight-color: var(--accent) !important;
+  --urlbarView-separator-color: var(--line) !important;
+  --arrowpanel-border-radius: 0px !important;
+  --panel-border-radius: 0px !important;
+  --border-radius-medium: 0px !important;
+  --border-radius-small: 0px !important;
+}
+
+* {
+  font-family: var(--pixel-font) !important;
+  font-size: 14px !important;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeSpeed;
+  transition-timing-function: steps(3) !important;
+}
+
+#main-window {
+  appearance: none !important;
+  background-color: var(--crust) !important;
+}
+
+#navigator-toolbox {
+  appearance: none !important;
+  background: transparent !important;
+  border: none !important;
+  position: relative !important;
+  z-index: 10;
+}
+#navigator-toolbox::after { display: none !important; }
+
+#toolbar-menubar,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.titlebar-buttonbox-container,
+.titlebar-spacer { display: none !important; }
+
+#appcontent {
+  margin: 0 var(--gap) var(--gap) var(--gap) !important;
+  clip-path: var(--clip-full);
+}
+
+#TabsToolbar {
+  min-height: var(--bar-h) !important;
+  padding-inline: var(--gap) !important;
+}
+
+.tabbrowser-tab::before,
+.tabbrowser-tab::after { display: none !important; }
+
+.tab-background {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  margin-block: 2px !important;
+  margin-inline: 1px !important;
+}
+
+.tabbrowser-tab:hover .tab-background:not([selected]) {
+  background-image: repeating-conic-gradient(var(--wash) 0% 25%, transparent 0% 50%) !important;
+  background-size: 4px 4px !important;
+}
+
+.tab-background[selected] {
+  background: var(--base) !important;
+  border-top: 1px solid var(--sheen) !important;
+  border-bottom: var(--px) solid var(--accent) !important;
+  clip-path: var(--clip-top);
+}
+
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--dim) !important; }
+.tabbrowser-tab[selected] .tab-label { color: var(--text) !important; }
+
+.tab-icon-image,
+.tab-icon-stack img {
+  image-rendering: pixelated;
+  filter: grayscale(1) contrast(1.1);
+}
+.tabbrowser-tab:hover .tab-icon-image,
+.tabbrowser-tab[selected] .tab-icon-image { filter: none; }
+
+.tab-close-button { display: none !important; }
+.tabbrowser-tab:hover .tab-close-button { display: flex !important; }
+
+#nav-bar {
+  min-height: 34px !important;
+  padding: 2px var(--gap) !important;
+  background: var(--base) !important;
+  border-top: 1px solid var(--line) !important;
+  backdrop-filter: blur(12px);
+}
+
+#nav-bar toolbarbutton {
+  color: var(--text) !important;
+  fill: var(--text);
+  -moz-context-properties: fill;
+}
+#nav-bar toolbarbutton:hover:not([disabled]) {
+  background-image: repeating-conic-gradient(var(--wash) 0% 25%, transparent 0% 50%) !important;
+  background-size: 4px 4px !important;
+  color: var(--accent) !important;
+  fill: var(--accent);
+}
+#nav-bar toolbarbutton[disabled] { opacity: 0.35; }
+#nav-bar .toolbarbutton-icon,
+#nav-bar .toolbarbutton-1 > .toolbarbutton-icon {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+#urlbar-container {
+  flex: 1 !important;
+  max-width: 640px;
+  margin-inline: auto !important;
+}
+
+#urlbar-background {
+  background: var(--mantle) !important;
+  border: var(--px) solid var(--line) !important;
+  border-top-color: var(--sheen) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  clip-path: var(--clip-full);
+}
+#urlbar[focused] #urlbar-background,
+#urlbar[open] #urlbar-background { border-color: var(--accent) !important; }
+
+#urlbar-input {
+  text-align: center;
+  color: var(--text) !important;
+}
+#urlbar[focused] #urlbar-input { text-align: left; }
+#urlbar-input::placeholder { color: var(--dim) !important; opacity: 1 !important; }
+
+#urlbar[open] #urlbar-background { background: var(--popup) !important; }
+.urlbarView { background: transparent !important; color: var(--text) !important; }
+.urlbarView-title,
+.urlbarView-url { color: var(--text) !important; }
+.urlbarView-secondary,
+.urlbarView-action { color: var(--subtext) !important; }
+.search-one-offs { background: transparent !important; }
+.searchbar-engine-one-off-item { border-radius: 0 !important; }
+.searchbar-engine-one-off-item[selected] { background: var(--wash) !important; }
+
+.urlbarView-row { border-radius: 0 !important; }
+.urlbarView-row[selected] { background: var(--wash) !important; }
+.urlbarView-row[selected] .urlbarView-title { color: var(--accent) !important; }
+
+.urlbar-icon,
+#identity-icon { image-rendering: pixelated; }
+
+#firefox-view-button,
+#alltabs-button,
+#star-button-box,
+#pageActionButton,
+#tracking-protection-icon-container,
+#reader-mode-button,
+#urlbar-go-button,
+#home-button { display: none !important; }
+
+menupopup,
+panel {
+  --panel-background: var(--popup) !important;
+  --panel-color: var(--text) !important;
+  --panel-border-color: var(--line) !important;
+  --panel-border-radius: 0px !important;
+  appearance: none !important;
+}
+menupopup::part(content) {
+  background: var(--popup) !important;
+  border: var(--px) solid var(--line) !important;
+  border-top-color: var(--sheen) !important;
+  border-radius: 0 !important;
+  padding: 4px !important;
+}
+menuitem:hover,
+menu:hover,
+.subviewbutton:hover {
+  background: var(--wash) !important;
+  color: var(--accent) !important;
+  border-radius: 0 !important;
+}
+
+toolbarbutton,
+.toolbarbutton-1,
+.tabbrowser-tab { border-radius: 0 !important; }
+
+.tabbrowser-tab[soundplaying] .tab-label,
+.tabbrowser-tab[soundplaying][selected] .tab-label { color: var(--accent) !important; }
+
+.tabbrowser-tab[muted] .tab-label { text-decoration: line-through; }
+
+.tab-icon-overlay,
+.tab-audio-button { border-radius: 0 !important; }
+
+findbar {
+  appearance: none !important;
+  background: var(--popup) !important;
+  color: var(--text) !important;
+  border: none !important;
+  border-top: var(--px) solid var(--line) !important;
+}
+
+.findbar-textbox {
+  background: var(--mantle) !important;
+  color: var(--text) !important;
+  border: var(--px) solid var(--line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.findbar-textbox:focus { border-color: var(--accent) !important; }
+
+#statuspanel-label {
+  background: var(--popup) !important;
+  color: var(--text) !important;
+  border: var(--px) solid var(--line) !important;
+  border-radius: 0 !important;
+}
+
+#sidebar-box,
+#sidebar-header {
+  background: var(--base) !important;
+  color: var(--text) !important;
+  border: none !important;
+}
+
+.notification-message {
+  background: var(--popup) !important;
+  color: var(--text) !important;
+  border: var(--px) solid var(--line) !important;
+  border-radius: 0 !important;
+}
