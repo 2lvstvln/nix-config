@@ -1,10 +1,18 @@
-{ username, ... }:
+{
+  lib,
+  vars,
+  theme,
+  ...
+}:
 let
-  wallpaper = "/home/${username}/Pictures/wallpaper/wallpaper4.png";
+  inherit (vars) username;
 
   dim = "0.55";
 
-  wallpaperLayer = '', url("file://${wallpaper}") center / cover no-repeat fixed'';
+  # both extensions are listed, the browser skips whichever file is missing
+  wallpaperLayer = lib.concatMapStrings (
+    ext: '', url("file://${vars.wallpaper}.${ext}") center / cover no-repeat fixed''
+  ) [ "png" "jpg" ];
 
   startPageCss = ''
     @-moz-document url("about:home"), url("about:newtab"), url("about:blank") {
@@ -17,7 +25,7 @@ let
     @-moz-document url("about:home"), url("about:newtab") {
       .logo-and-wordmark::after {
         content: "${username}";
-        color: #a8c0d6;
+        color: ${theme.ui.accent};
         font-size: 32px;
         letter-spacing: 4px;
         text-shadow: 2px 2px 0 #060608;
@@ -54,9 +62,7 @@ in
 
       FirefoxHome = {
         Search = true;
-        TopSites = false;
         SponsoredTopSites = false;
-        Shortcuts = false;
         Highlights = false;
         Pocket = false;
         SponsoredPocket = false;
@@ -142,7 +148,10 @@ in
         "browser.download.panel.shown" = true;
         "findbar.highlightAll" = true;
 
-        "gfx.webrender.all" = true;
+        "dom.ipc.processCount" = 4;
+        "browser.tabs.unloadOnLowMemory" = true;
+        "browser.sessionstore.interval" = 60000;
+        "browser.cache.memory.capacity" = 262144;
         "media.ffmpeg.vaapi.enabled" = true;
         "general.smoothScroll" = true;
         "apz.overscroll.enabled" = true;

@@ -1,8 +1,8 @@
-{ username, ... }:
+{ vars, ... }:
 {
-  users.users.${username} = {
+  users.users.${vars.username} = {
     isNormalUser = true;
-    description = username;
+    description = vars.username;
     extraGroups = [
       "wheel"
       "networkmanager"

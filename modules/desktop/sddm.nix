@@ -1,7 +1,7 @@
 {
   pkgs,
   lib,
-  username,
+  vars,
   ...
 }:
 let
@@ -15,8 +15,8 @@ in
 
   # tmpfiles unescapes \n, so the first rule writes a two line accountsservice file
   systemd.tmpfiles.rules = [
-    "f+ /var/lib/AccountsService/users/${username}  0600 root root -  [User]\\nIcon=/var/lib/AccountsService/icons/${username}\\n"
-    "L+ /var/lib/AccountsService/icons/${username}  -    -    -    -  ${avatar}"
+    "f+ /var/lib/AccountsService/users/${vars.username}  0600 root root -  [User]\\nIcon=/var/lib/AccountsService/icons/${vars.username}\\n"
+    "L+ /var/lib/AccountsService/icons/${vars.username}  -    -    -    -  ${avatar}"
   ];
 
   services.displayManager.sddm = {

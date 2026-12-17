@@ -17,7 +17,7 @@ require("noice").setup({
       ["vim.lsp.util.stylize_markdown"] = true,
       ["cmp.entry.get_documentation"] = true,
     },
-    signature = { enabled = false }, -- cmp signature help handles it
+    signature = { enabled = false },
   },
   routes = {
     { filter = { event = "msg_show", kind = "", find = "written" }, opts = { skip = true } },
@@ -64,12 +64,17 @@ require("lualine").setup({
   },
 })
 
--- catppuccin ships bufferline highlights, the getter name differs between versions
+-- newer catppuccin moved the bufferline highlights to special.bufferline, try the old path as a fallback
 local bufferline_hl
-local ok, cb = pcall(require, "catppuccin.groups.integrations.bufferline")
-if ok then
-  local get = cb.get_theme or cb.get
-  if get then bufferline_hl = get() end
+for _, mod in ipairs({ "catppuccin.special.bufferline", "catppuccin.groups.integrations.bufferline" }) do
+  local ok, cb = pcall(require, mod)
+  if ok then
+    local get = cb.get_theme or cb.get
+    if get then
+      bufferline_hl = get()
+      break
+    end
+  end
 end
 
 require("bufferline").setup({
@@ -84,17 +89,6 @@ require("bufferline").setup({
   },
   highlights = bufferline_hl,
 })
-
-require("ibl").setup({
-  indent = { char = "│" },
-  scope = { enabled = true, show_start = false, show_end = false },
-})
-
-require("treesitter-context").setup({ max_lines = 3 })
-
-require("todo-comments").setup()
-require("nvim-highlight-colors").setup({ render = "virtual", enable_tailwind = true })
-require("render-markdown").setup({})
 
 local wk = require("which-key")
 wk.setup({ delay = 300 })

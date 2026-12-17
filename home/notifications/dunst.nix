@@ -1,14 +1,22 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  lib,
+  theme,
+  ...
+}:
 let
-  base = "#0c0c0f";
-  surface = "#2a2a31";
-  text = "#d4d4da";
-  subtext = "#8e8e99";
-  accent = "#a8c0d6";
-  red = "#c27a7a";
+  inherit (theme.ui)
+    base
+    surface
+    text
+    accent
+    red
+    ;
+  subtext = theme.ui.mute;
 
-  # 0xd9 is 85% alpha, same as picom's active opacity
-  glass = "${base}d9";
+  # same alpha as the active window in picom (0.85 is 0xd9)
+  alpha = lib.toLower (lib.toHexString (builtins.floor (theme.opacity.active * 255 + 0.5)));
+  glass = "${base}${alpha}";
 
   font = "JetBrainsMono Nerd Font 11";
 in

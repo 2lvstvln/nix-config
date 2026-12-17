@@ -1,7 +1,16 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  theme,
+  ...
+}:
 let
   clangdArgs = [
     "--background-index"
+    "--background-index-priority=low"
+    "-j=2"
+    "--pch-storage=disk"
+    "--malloc-trim"
     "--clang-tidy"
     "--header-insertion=iwyu"
     "--completion-style=detailed"
@@ -64,35 +73,6 @@ let
   extensions = lib.filter (e: e != null) (
     map (id: lib.attrByPath (lib.splitString "." id) null pkgs.vscode-extensions) extensionIds
   );
-
-  ash = {
-    rosewater = "#c9b8b8";
-    flamingo = "#c4a9a9";
-    pink = "#dfe6ee";
-    mauve = "#a8c0d6";
-    red = "#c27a7a";
-    maroon = "#b38888";
-    peach = "#c8a27a";
-    yellow = "#c4b28a";
-    green = "#8fa88f";
-    teal = "#86a8a6";
-    sky = "#8fb0b8";
-    sapphire = "#8aa6b8";
-    blue = "#8a9bb4";
-    lavender = "#a3a8c9";
-    text = "#d4d4da";
-    subtext1 = "#b8b8c2";
-    subtext0 = "#a0a0aa";
-    overlay2 = "#8e8e99";
-    overlay1 = "#74747e";
-    overlay0 = "#5c5c66";
-    surface2 = "#3a3a42";
-    surface1 = "#2a2a31";
-    surface0 = "#1a1a1f";
-    base = "#0c0c0f";
-    mantle = "#09090b";
-    crust = "#060608";
-  };
 
   prettier = "esbenp.prettier-vscode";
   prettierLangs = [
@@ -159,7 +139,7 @@ in
         "workbench.colorTheme" = "Catppuccin Mocha";
         "workbench.iconTheme" = "catppuccin-mocha";
         "catppuccin.accentColor" = "mauve";
-        "catppuccin.colorOverrides".mocha = ash;
+        "catppuccin.colorOverrides".mocha = theme.ash;
         "editor.fontFamily" = "'JetBrainsMono Nerd Font', monospace";
         "editor.fontLigatures" = true;
         "editor.fontSize" = 14;
@@ -216,6 +196,8 @@ in
           "**/node_modules/**" = true;
           "**/target/**" = true;
           "**/result/**" = true;
+          "**/.direnv/**" = true;
+          "**/.cache/**" = true;
         };
         "search.exclude" = {
           "**/node_modules" = true;
@@ -225,6 +207,7 @@ in
         };
 
         "git.autofetch" = true;
+        "typescript.disableAutomaticTypeAcquisition" = true;
         "git.confirmSync" = false;
         "git.enableSmartCommit" = true;
 
@@ -240,6 +223,8 @@ in
         "cmake.configureOnOpen" = false;
 
         "rust-analyzer.check.command" = "clippy";
+        "rust-analyzer.cachePriming.numThreads" = 2;
+        "rust-analyzer.lru.capacity" = 64;
 
         "python.analysis.typeCheckingMode" = "basic";
         "python.analysis.autoImportCompletions" = true;

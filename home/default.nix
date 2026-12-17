@@ -1,17 +1,23 @@
-{ username, ... }:
+{ vars, ... }:
 {
   imports = [
-    ./terminal/kitty.nix
+    ./terminal/alacritty.nix
+    ./apps/qbittorrent.nix
+    ./apps/nautilus.nix
+    ./desktop/rofi.nix
     ./notifications/dunst.nix
     ./browser/firefox
     ./editor/neovim
     ./editor/vscodium.nix
     ./editor/format.nix
+    ./git.nix
+    ./appearance.nix
+    ./notes/obsidian.nix
   ];
 
   home = {
-    inherit username;
-    homeDirectory = "/home/${username}";
+    inherit (vars) username;
+    homeDirectory = vars.home;
     stateVersion = "26.11";
   };
 

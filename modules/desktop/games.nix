@@ -1,5 +1,10 @@
 { pkgs, ... }:
 {
+  # the module also enables 32-bit graphics, adding the package to the system list would not
+  programs.steam.enable = true;
+
+  environment.systemPackages = [ pkgs.lutris ];
+
   services.flatpak.enable = true;
 
   xdg.portal = {
@@ -18,7 +23,9 @@
     serviceConfig = {
       Type = "simple";
       Restart = "on-failure";
-      RestartSec = 30;
+      RestartSec = 60;
+      Nice = 19;
+      IOSchedulingClass = "idle";
     };
     script = ''
       flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo

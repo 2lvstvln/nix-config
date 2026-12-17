@@ -1,4 +1,4 @@
-{ username, ... }:
+{ vars, ... }:
 {
   nixpkgs.config.allowUnfree = true;
 
@@ -10,12 +10,19 @@
         "nix-command"
         "flakes"
       ];
+      trusted-users = [
+        "root"
+        "@wheel"
+      ];
       warn-dirty = false;
       fallback = true;
       connect-timeout = 5;
       log-lines = 30;
       http-connections = 50;
       max-substitution-jobs = 32;
+      # two parallel builds on 4 cores keep an 8gb machine from running out of memory
+      max-jobs = 2;
+      cores = 4;
       # big closures overflow the default 64 mib download buffer
       download-buffer-size = 268435456;
       # gc runs by itself during a build when the disk gets this low
@@ -23,16 +30,10 @@
       max-free = 8589934592;
     };
 
-    # dedupe weekly, auto-optimise-store slows every build
+    # weekly dedupe instead of auto-optimise-store, which slows every build
     optimise = {
       automatic = true;
       dates = [ "weekly" ];
-    };
-
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
     };
 
     daemonCPUSchedPolicy = "idle";
@@ -41,6 +42,11 @@
 
   programs.nh = {
     enable = true;
-    flake = "/home/${username}/nix-config";
+    flake = vars.repo;
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = vars.keep;
+    };
   };
 }

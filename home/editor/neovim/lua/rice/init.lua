@@ -1,6 +1,5 @@
 vim.loader.enable()
 
--- order matters: options -> theme -> the rest
 require("rice.options")
 require("rice.theme")
 require("rice.ui")
@@ -14,7 +13,6 @@ vim.api.nvim_create_autocmd("InsertEnter", {
   callback = function() require("rice.completion") end,
 })
 
--- heavy plugins load right after the first screen is drawn
 vim.api.nvim_create_autocmd("UIEnter", {
   once = true,
   callback = function()

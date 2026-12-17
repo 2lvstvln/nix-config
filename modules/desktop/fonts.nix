@@ -11,6 +11,7 @@
       noto-fonts-color-emoji
       liberation_ttf
       inter
+      literata
       nerd-fonts.symbols-only
     ];
 

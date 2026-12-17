@@ -12,6 +12,7 @@ o.relativenumber = true
 o.termguicolors = true
 o.signcolumn = "yes"
 o.cursorline = true
+o.synmaxcol = 240
 o.colorcolumn = "80"
 o.showmode = false
 o.laststatus = 3

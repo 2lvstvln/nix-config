@@ -19,7 +19,6 @@ dap.listeners.after.event_initialized["rice_dapui"] = function() dapui.open() en
 dap.listeners.before.event_terminated["rice_dapui"] = function() dapui.close() end
 dap.listeners.before.event_exited["rice_dapui"] = function() dapui.close() end
 
--- gdb speaks dap natively
 dap.adapters.gdb = {
   type = "executable",
   command = "gdb",
@@ -78,7 +77,6 @@ dap.configurations.cs = {
   },
 }
 
--- python with debugpy comes from default.nix
 if vim.g.rice_debugpy_python then
   require("dap-python").setup(vim.g.rice_debugpy_python)
 end

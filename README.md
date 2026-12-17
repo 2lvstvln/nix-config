@@ -1,84 +1,78 @@
-# ❄️ nix-config
+# nix-config
 
-nixos + home manager
-host: `schizophrenic` · user: `xicseism`
-
----
+nixos + home manager untuk host `schizophrenic`, user `xicseism`.
 
 ## struktur
 
 ```
 nix-config/
-├── flake.nix                    ← pintu masuk
-├── flake.lock
+├── flake.nix                       # pintu masuk, variabel user, host, wallpaper ada di sini
+├── flake.lock                      # versi input yang dikunci
+├── theme.nix                       # satu-satunya sumber warna dan opacity
 │
 ├── hosts/
-│   └── schizophrenic/           ← spesifik mesin: hostname, timezone, hardware
+│   └── schizophrenic/
+│       ├── default.nix             # hostname, timezone, stateVersion
+│       ├── hardware-configuration.nix  # hasil nixos-generate-config
+│       └── tuning.nix              # tuning khusus laptop ini: cpu, gpu, disk
 │
-├── modules/                     ← nixos  (level sistem)
-│   ├── core/                    ← boot · nix · performance · users · shell (fish) · paket cli
-│   ├── hardware/                ← audio (pipewire + rtkit)
-│   ├── vm/                      ← libvirt · virt-manager · qemu/kvm
-│   └── desktop/
-│       ├── dwm/                 ← window manager (config.h = keybind & warna)
-│       ├── picom.nix            ← blur · transparan · rounded corner
-│       ├── sddm.nix             ← layar login
-│       ├── fonts.nix
-│       ├── files.nix            ← dolphin / nautilus / mtp
-│       ├── roblox.nix           ← sober (flatpak), dipasang otomatis sekali
-│       └── apps.nix             ← dmenu, spotify, obs, discord, …
+├── modules/                        # level sistem (nixos)
+│   ├── default.nix                 # daftar modul yang aktif
+│   ├── system/
+│   │   ├── boot.nix                # grub dan kernel
+│   │   ├── nix.nix                 # setting nix, gc, nh
+│   │   ├── performance.nix         # ram, zram, sysctl, earlyoom
+│   │   ├── users.nix               # user dan grup
+│   │   ├── audio.nix               # pipewire
+│   │   └── virtualisation.nix      # libvirt dan podman
+│   ├── desktop/
+│   │   ├── xorg.nix                # x11, keyboard, touchpad
+│   │   ├── dwm/                    # window manager
+│   │   │   ├── default.nix         # build dwm dan autostart
+│   │   │   ├── config.h            # keybind dan layout
+│   │   │   └── status.nix          # isi bar kanan: volume, baterai, jam
+│   │   ├── picom.nix               # blur dan transparansi
+│   │   ├── sddm.nix                # login screen
+│   │   ├── fonts.nix               # font
+│   │   ├── files.nix               # file manager
+│   │   ├── apps.nix                # aplikasi gui
+│   │   └── games.nix               # steam, lutris, roblox
+│   ├── shell/
+│   │   ├── default.nix             # fish: alias, abbr, warna
+│   │   └── functions.nix           # fungsi fish: upd, nclean, prompt, greeting
+│   └── dev/
+│       ├── default.nix             # nix-ld, direnv, java, variabel env
+│       ├── languages.nix           # toolchain bahasa pemrograman
+│       └── tools.nix               # tool cli dan dev
 │
-├── home/                        ← home manager  (level user)
-│   ├── terminal/kitty.nix
-│   ├── notifications/dunst.nix  ← notifikasi: palet ash, glass (blur lewat picom)
-│   ├── browser/firefox/         ← pixel glass: policy, prefs, userchrome
-│   │   └── chrome/              ·  userChrome.css · userContent.css
-│   ├── editor/neovim/           ← plugin via nix, konfigurasi lua di lua/rice (wpm di statusline: rice/wpm.lua)
-│   │                              (plugin berat di rice/late.lua, load setelah ui tampil)
-│   ├── editor/vscodium.nix      ← vscodium: ekstensi, settings, clangd, formatter
-│   └── editor/format.nix        ← style global: .clang-format, .prettierrc, config clangd
+├── home/                           # level user (home manager)
+│   ├── default.nix                 # daftar modul home
+│   ├── appearance.nix              # gtk, cursor, ikon
+│   ├── git.nix                     # git, delta, lazygit
+│   ├── terminal/
+│   │   └── alacritty.nix
+│   ├── desktop/
+│   │   └── rofi.nix                # launcher
+│   ├── notifications/
+│   │   └── dunst.nix
+│   ├── apps/
+│   │   ├── nautilus.nix            # tema nautilus
+│   │   └── qbittorrent.nix         # tema qbittorrent
+│   ├── browser/
+│   │   └── firefox/                # policy, pengaturan, userChrome dan userContent
+│   ├── editor/
+│   │   ├── neovim/                 # plugin lewat nix, konfigurasi lua di lua/rice
+│   │   ├── vscodium.nix
+│   │   └── format.nix              # editorconfig, clang-format, prettier, dll
+│   └── notes/
+│       ├── obsidian.nix            # vault, tema, pengaturan
+│       ├── plugins.nix             # plugin obsidian yang dipin per versi
+│       ├── css.nix                 # css snippet obsidian
+│       ├── seed/                   # isi awal vault
+│       └── seed-v2/                # tambahan isi vault
 │
 └── assets/
-    ├── avatar.jpg               ← foto profil layar login
-    ├── ascii-art-text.png       ← sumber gambar ascii
-    └── ascii-art.txt            ← versi teks, dipakai sebagai greeting fish
+    ├── avatar.jpg                  # foto profil di login screen
+    ├── ascii-art.txt               # banner greeting fish
+    └── ascii-art-text.png
 ```
-
-aturan mainnya:
-
-| mau apa                       | edit di mana                                               |
-| ----------------------------- | ---------------------------------------------------------- |
-| pasang aplikasi gui           | `modules/desktop/apps.nix`                                 |
-| pasang tool cli               | `modules/core/packages.nix`                                |
-| pasang bahasa / library dev   | `modules/core/dev.nix`                                     |
-| ubah keybind / warna dwm      | `modules/desktop/dwm/config.h`                             |
-| ubah blur / transparansi      | `modules/desktop/picom.nix`                                |
-| ubah tampilan notifikasi      | `home/notifications/dunst.nix`                             |
-| ubah greeting / prompt fish   | `modules/core/shell.nix` · `assets/ascii-art.txt`          |
-| tampilan firefox              | `home/browser/firefox/chrome/userChrome.css`               |
-| setting / policy firefox      | `home/browser/firefox/default.nix`                         |
-| settings / ekstensi vscodium  | `home/editor/vscodium.nix`                                 |
-| style format kode (c, js, …)  | `home/editor/format.nix`                                   |
-| program baru milik user       | buat file di `home/…` lalu daftarkan di `home/default.nix` |
-| setting nix (gc, cache, dll.) | `modules/core/nix.nix`                                     |
-| matikan satu kategori modul   | comment satu baris di `modules/default.nix`                |
-
----
-
-## pemakaian
-
-```sh
-upd         # git add -A, ringkasan file berubah, lalu nh os switch (tree build + diff paket)
-upgrade     # upd --update (nix flake update lalu switch)
-mkcd dir    # mkdir -p lalu cd
-nix fmt     # rapikan semua file .nix
-```
-
-> flake hanya melihat file yang sudah di-track git, jadi `upd` sudah menjalankan `git add -A` sendiri
-
----
-
-## rebuild (nh)
-
-`upd` memakai `nh`: tree build live lewat nix-output-monitor, lalu diff versi paket (apa saja yang naik, turun, ditambah, dihapus) sebelum switch.
-sebelum build, `upd` juga nampilin `git diff --stat` supaya kelihatan file config mana yang diubah

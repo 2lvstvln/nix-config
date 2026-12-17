@@ -42,6 +42,15 @@ telescope.setup({
 })
 telescope.load_extension("fzf")
 
+require("ibl").setup({
+  indent = { char = "│" },
+  scope = { enabled = true, show_start = false, show_end = false },
+})
+require("treesitter-context").setup({ max_lines = 3 })
+require("todo-comments").setup()
+require("nvim-highlight-colors").setup({ render = "virtual", enable_tailwind = true })
+require("render-markdown").setup({})
+
 require("diffview").setup({})
 require("spectre").setup()
 require("harpoon"):setup()

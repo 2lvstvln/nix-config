@@ -1,6 +1,5 @@
-{ pkgs, ... }:
+{ pkgs, lib, theme, ... }:
 let
-  # python with debugpy for nvim-dap-python
   debugpy = pkgs.python3.withPackages (ps: [ ps.debugpy ]);
 in
 {
@@ -38,6 +37,7 @@ in
       persistence-nvim
 
       nvim-surround
+      mini-ai
       nvim-autopairs
       nvim-ts-autotag
       vim-illuminate
@@ -52,6 +52,7 @@ in
 
       nvim-treesitter.withAllGrammars
       nvim-treesitter-context
+      nvim-treesitter-textobjects
 
       nvim-lspconfig
       clangd_extensions-nvim
@@ -153,6 +154,7 @@ in
     ];
 
     initLua = ''
+      vim.g.rice_palette = ${lib.generators.toLua { } theme.ash}
       vim.g.rice_debugpy_python = "${debugpy}/bin/python"
       require("rice")
     '';

@@ -21,6 +21,10 @@ vim.lsp.config("clangd", {
   cmd = {
     "clangd",
     "--background-index",
+    "--background-index-priority=low",
+    "-j=2",
+    "--pch-storage=disk",
+    "--malloc-trim",
     "--clang-tidy",
     "--header-insertion=iwyu",
     "--completion-style=detailed",
@@ -45,6 +49,8 @@ vim.lsp.config("rust_analyzer", {
     ["rust-analyzer"] = {
       check = { command = "clippy" },
       procMacro = { enable = true },
+      cachePriming = { numThreads = 2 },
+      lru = { capacity = 64 },
     },
   },
 })
@@ -68,7 +74,7 @@ vim.lsp.config("gopls", {
 
 vim.lsp.config("pyright", {
   settings = {
-    pyright = { disableOrganizeImports = true }, -- ruff handles imports
+    pyright = { disableOrganizeImports = true },
     python = {
       analysis = { typeCheckingMode = "basic", autoImportCompletions = true },
     },
@@ -77,7 +83,7 @@ vim.lsp.config("pyright", {
 
 vim.lsp.config("ruff", {
   on_attach = function(client)
-    client.server_capabilities.hoverProvider = false -- pyright handles hover
+    client.server_capabilities.hoverProvider = false
   end,
 })
 
@@ -121,7 +127,7 @@ vim.lsp.config("jsonls", {
 
 vim.lsp.config("yamlls", {
   settings = {
-    yaml = { schemaStore = { enable = false, url = "" } }, -- schemastore.nvim supplies them
+    yaml = { schemaStore = { enable = false, url = "" } },
   },
   before_init = function(_, config)
     config.settings.yaml.schemas = require("schemastore").yaml.schemas()

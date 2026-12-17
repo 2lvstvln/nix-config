@@ -46,7 +46,8 @@ map("n", "<leader>sf", function()
 end, "Replace in file")
 
 map({ "n", "x", "o" }, "s", function() require("flash").jump() end, "Flash")
-map({ "n", "x", "o" }, "S", function() require("flash").treesitter() end, "Flash treesitter")
+-- no visual mode here, nvim-surround already uses shift-s there
+map({ "n", "o" }, "S", function() require("flash").treesitter() end, "Flash treesitter")
 
 local function harpoon()
   late()
@@ -87,8 +88,8 @@ map("n", "<leader>xq", function() late() vim.cmd("Trouble qflist toggle") end, "
 map("n", "<leader>xl", function() late() vim.cmd("Trouble loclist toggle") end, "Location list")
 map("n", "]q", "<cmd>cnext<cr>", "Next quickfix")
 map("n", "[q", "<cmd>cprev<cr>", "Previous quickfix")
-map("n", "]t", function() require("todo-comments").jump_next() end, "Next todo")
-map("n", "[t", function() require("todo-comments").jump_prev() end, "Previous todo")
+map("n", "]t", function() late() require("todo-comments").jump_next() end, "Next todo")
+map("n", "[t", function() late() require("todo-comments").jump_prev() end, "Previous todo")
 
 map({ "n", "v" }, "<leader>cf", function()
   late()

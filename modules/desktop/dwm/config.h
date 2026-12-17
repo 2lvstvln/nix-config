@@ -7,10 +7,10 @@ static const int topbar = 1;
 static const char *fonts[] = {"JetBrainsMono Nerd Font:size=11"};
 static const char dmenufont[] = "JetBrainsMono Nerd Font:size=11";
 
-static const char col_base[] = "#0c0c0f";
-static const char col_surface[] = "#2a2a31";
-static const char col_text[] = "#d4d4da";
-static const char col_accent[] = "#a8c0d6";
+static char dmenumon[2] = "0";
+static const char *dmenucmd[] = {
+    "dmenu_run", "-m",  dmenumon,   "-fn", dmenufont, "-nb", col_base,
+    "-nf",       col_text, "-sb", col_accent, "-sf", col_base, NULL};
 
 static const char *colors[][3] = {
     [SchemeNorm] = {col_text, col_base, col_surface},
@@ -47,19 +47,18 @@ static const Layout layouts[] = {
     .v = (const char *[]) { "/bin/sh", "-c", cmd, NULL }                       \
   }
 
-static char dmenumon[8]; /* filled in by spawn() */
-static const char *dmenucmd[] = {
-    "dmenu_run", "-m",     dmenumon, "-fn",      dmenufont, "-nb",    col_base,
-    "-nf",       col_text, "-sb",    col_accent, "-sf",     col_base, NULL};
-static const char *termcmd[] = {"kitty", NULL};
+/* falls back to a plain window when the alacritty daemon is not running */
+static const char *termcmd[] = {
+    "/bin/sh", "-c", "alacritty msg create-window || exec alacritty", NULL};
+static const char *launchcmd[] = {"rofi", "-show", "drun", NULL};
+static const char *filecmd[] = {"nautilus", "--new-window", NULL};
 static const char *browser[] = {"firefox", NULL};
 static const char *flameshot[] = {"flameshot", "gui", NULL};
 static const char *flameshotFull[] = {"flameshot", "full", "-c", NULL};
 
-static const char *upvol[] = {"wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@",
-                              "+5%", NULL};
-static const char *downvol[] = {"wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@",
-                                "-5%", NULL};
+/* -n1 stops the screen from going fully black at 0% */
+static const char *brightup[] = {"brightnessctl", "-n1", "set", "5%+", NULL};
+static const char *brightdown[] = {"brightnessctl", "-n1", "set", "5%-", NULL};
 
 static const char *notif_close[] = {"dunstctl", "close", NULL};
 static const char *notif_close_all[] = {"dunstctl", "close-all", NULL};
@@ -71,7 +70,9 @@ static const char *music_next[] = {"playerctl", "next", NULL};
 static const char *music_prev[] = {"playerctl", "previous", NULL};
 
 static const Key keys[] = {
-    {MODKEY, XK_d, spawn, {.v = dmenucmd}},
+    {MODKEY, XK_d, spawn, {.v = launchcmd}},
+    {MODKEY | ShiftMask, XK_d, spawn, {.v = dmenucmd}},
+    {MODKEY, XK_e, spawn, {.v = filecmd}},
     {MODKEY, XK_Return, spawn, {.v = termcmd}},
     {MODKEY | ShiftMask, XK_f, spawn, {.v = browser}},
     {MODKEY, XK_Print, spawn, {.v = flameshot}},
@@ -89,8 +90,11 @@ static const Key keys[] = {
     {0, XF86XK_AudioNext, spawn, {.v = music_next}},
     {0, XF86XK_AudioPrev, spawn, {.v = music_prev}},
 
-    {0, XF86XK_AudioRaiseVolume, spawn, {.v = upvol}},
-    {0, XF86XK_AudioLowerVolume, spawn, {.v = downvol}},
+    {0, XF86XK_AudioRaiseVolume, spawn, SHCMD(VOLUME_UP)},
+    {0, XF86XK_AudioLowerVolume, spawn, SHCMD(VOLUME_DOWN)},
+    {0, XF86XK_AudioMute, spawn, SHCMD(VOLUME_MUTE)},
+    {0, XF86XK_MonBrightnessUp, spawn, {.v = brightup}},
+    {0, XF86XK_MonBrightnessDown, spawn, {.v = brightdown}},
 
     {MODKEY, XK_b, togglebar, {0}},
     {MODKEY, XK_j, focusstack, {.i = +1}},
