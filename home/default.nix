@@ -4,6 +4,7 @@
     ./terminal/alacritty.nix
     ./apps/qbittorrent.nix
     ./apps/nautilus.nix
+    ./apps/mpv.nix
     ./desktop/rofi.nix
     ./notifications/dunst.nix
     ./browser/firefox

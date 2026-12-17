@@ -57,6 +57,7 @@ nix-config/
 │   │   └── dunst.nix
 │   ├── apps/
 │   │   ├── nautilus.nix            # tema nautilus
+│   │   ├── mpv.nix                 # decode video lewat gpu
 │   │   └── qbittorrent.nix         # tema qbittorrent
 │   ├── browser/
 │   │   └── firefox/                # policy, pengaturan, userChrome dan userContent

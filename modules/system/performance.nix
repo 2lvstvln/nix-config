@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   documentation = {
     nixos.enable = false;
@@ -26,6 +26,7 @@
       "nowatchdog"
       "zswap.enabled=0"
     ];
+    kernelModules = [ "tcp_bbr" ];
     kernel.sysctl = {
       "vm.swappiness" = 180;
       "vm.page-cluster" = 0;
@@ -34,6 +35,9 @@
       "vm.watermark_scale_factor" = 125;
       "vm.dirty_background_ratio" = 5;
       "vm.dirty_ratio" = 15;
+      # bbr keeps speed up better than cubic on lossy wifi
+      "net.core.default_qdisc" = "fq";
+      "net.ipv4.tcp_congestion_control" = "bbr";
     };
   };
 
@@ -44,6 +48,13 @@
   };
 
   services = {
+    # lowers the priority of heavy background apps so the desktop stays smooth
+    ananicy = {
+      enable = true;
+      package = pkgs.ananicy-cpp;
+      rulesProvider = pkgs.ananicy-rules-cachyos;
+    };
+
     earlyoom = {
       enable = true;
       freeMemThreshold = 6;

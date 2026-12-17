@@ -151,9 +151,9 @@ in
         "dom.ipc.processCount" = 4;
         "browser.tabs.unloadOnLowMemory" = true;
         "browser.sessionstore.interval" = 60000;
-        "browser.cache.memory.capacity" = 262144;
         "media.ffmpeg.vaapi.enabled" = true;
         "general.smoothScroll" = true;
+        "general.smoothScroll.msdPhysics.enabled" = true;
         "apz.overscroll.enabled" = true;
 
         "privacy.donottrackheader.enabled" = true;

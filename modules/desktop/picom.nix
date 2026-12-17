@@ -1,7 +1,24 @@
-{ theme, ... }:
+{ pkgs, theme, ... }:
+let
+  animations = pkgs.writeText "picom-animations.conf" ''
+    animations = (
+      { triggers = [ "open", "show" ]; preset = "appear"; duration = 0.15; scale = 0.95; },
+      { triggers = [ "close", "hide" ]; preset = "disappear"; duration = 0.1; scale = 0.95; }
+    );
+  '';
+
+  # the nixos module can't write a list of groups, so add it to the generated config here
+  # $2 is the config path from "--config <path>"
+  picom = pkgs.writeShellScriptBin "picom" ''
+    conf=$XDG_RUNTIME_DIR/picom.conf
+    ${pkgs.coreutils}/bin/cat "$2" ${animations} >"$conf"
+    exec ${pkgs.picom}/bin/picom --config "$conf"
+  '';
+in
 {
   services.picom = {
     enable = true;
+    package = picom;
     backend = "glx";
     vSync = true;
 
@@ -26,6 +43,10 @@
       "100:class_g = 'Firefox'"
       # dunst never takes focus, so it would get the inactive opacity
       "100:class_g = 'Dunst'"
+      # see-through video and screenshots look bad and cost gpu for the blur
+      "100:class_g = 'mpv'"
+      "100:class_g = 'flameshot'"
+      "100:class_g = 'obs'"
     ];
 
     settings = {
