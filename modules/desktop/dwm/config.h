@@ -52,7 +52,7 @@ static const char *termcmd[] = {
     "/bin/sh", "-c", "alacritty msg create-window || exec alacritty", NULL};
 static const char *launchcmd[] = {"rofi", "-show", "drun", NULL};
 static const char *filecmd[] = {"nautilus", "--new-window", NULL};
-static const char *browser[] = {"firefox", NULL};
+static const char *browser[] = {"zen-beta", NULL};
 static const char *flameshot[] = {"flameshot", "gui", NULL};
 static const char *flameshotFull[] = {"flameshot", "full", "-c", NULL};
 

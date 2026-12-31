@@ -1,6 +1,7 @@
 { ... }:
 {
   security.rtkit.enable = true;
+  hardware.bluetooth.enable = true;
 
   services.pipewire = {
     enable = true;

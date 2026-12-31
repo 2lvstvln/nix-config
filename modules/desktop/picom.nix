@@ -1,4 +1,9 @@
-{ pkgs, theme, ... }:
+{
+  pkgs,
+  theme,
+  vars,
+  ...
+}:
 let
   animations = pkgs.writeText "picom-animations.conf" ''
     animations = (
@@ -17,7 +22,7 @@ let
 in
 {
   services.picom = {
-    enable = true;
+    enable = vars.glass;
     package = picom;
     backend = "glx";
     vSync = true;
@@ -39,8 +44,7 @@ in
       "90:class_g = 'org.vinegarhq.Sober' && !fullscreen"
       "90:class_g = 'Sober' && !fullscreen"
       "90:name *= 'Sober' && !fullscreen"
-      "100:class_g = 'firefox'"
-      "100:class_g = 'Firefox'"
+      "100:class_g *?= 'zen'"
       # dunst never takes focus, so it would get the inactive opacity
       "100:class_g = 'Dunst'"
       # see-through video and screenshots look bad and cost gpu for the blur

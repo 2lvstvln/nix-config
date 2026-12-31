@@ -61,7 +61,8 @@
       freeSwapThreshold = 10;
       extraArgs = [
         "--avoid"
-        "^(dwm|Xorg|X|picom|alacritty|dunst|pipewire|wireplumber|systemd|sddm)$"
+        # nix wrappers show up as ".name-wr..."
+        "^\\.?(dwm|Xorg|X|picom|Hyprland|quickshell|kitty|alacritty|dunst|pipewire|wireplumber|systemd|sddm|kwin_wayland|plasmashell)(-w.*)?$"
       ];
     };
 

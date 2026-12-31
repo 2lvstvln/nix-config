@@ -6,8 +6,9 @@
     ./apps/nautilus.nix
     ./apps/mpv.nix
     ./desktop/rofi.nix
+    ./desktop/brainfuck
     ./notifications/dunst.nix
-    ./browser/firefox
+    ./browser/zen
     ./editor/neovim
     ./editor/vscodium.nix
     ./editor/format.nix

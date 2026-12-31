@@ -1,6 +1,132 @@
-{ pkgs, lib, theme, ... }:
+{
+  pkgs,
+  lib,
+  theme,
+  vars,
+  ...
+}:
 let
   debugpy = pkgs.python3.withPackages (ps: [ ps.debugpy ]);
+  has = name: lib.elem name vars.languages;
+
+  # language servers and formatters, per entry of vars.languages
+  tools = with pkgs; {
+    cpp = [
+      clang-tools
+      cmake-language-server
+      cmake-format
+      bear
+      gdb
+    ];
+    asm = [ gdb ];
+    rust = [
+      rust-analyzer
+      rustfmt
+    ];
+    go = [
+      gopls
+      gofumpt
+      gotools
+      delve
+    ];
+    zig = [
+      zig
+      zls
+    ];
+    python = [
+      pyright
+      ruff
+    ];
+    web = [
+      typescript-language-server
+      vscode-langservers-extracted
+      tailwindcss-language-server
+      prettier
+    ];
+    jvm = [
+      jdt-language-server
+      kotlin-language-server
+      google-java-format
+      ktlint
+      clojure-lsp
+      cljfmt
+    ];
+    dotnet = [
+      csharp-ls
+      csharpier
+      netcoredbg
+    ];
+    ruby = [
+      ruby-lsp
+      rubocop
+    ];
+    php = [
+      phpactor
+      phpPackages.php-cs-fixer
+    ];
+    lua = [
+      lua-language-server
+      stylua
+    ];
+    functional = [
+      haskell-language-server
+      ormolu
+      ocamlPackages.ocaml-lsp
+      ocamlformat
+      beamPackages.elixir
+      elixir-ls
+    ];
+    misc = [
+      dart
+      nim
+      nimlangserver
+    ];
+    config = [
+      bash-language-server
+      shellcheck
+      shfmt
+      yaml-language-server
+      taplo
+      marksman
+      sqlfluff
+      dockerfile-language-server
+    ];
+  };
+
+  # treesitter parsers, per entry of vars.languages
+  grammars = {
+    cpp = [ "c" "cpp" "cmake" "make" ];
+    asm = [ "asm" ];
+    rust = [ "rust" ];
+    go = [ "go" "gomod" ];
+    zig = [ "zig" ];
+    python = [ "python" ];
+    web = [ "javascript" "typescript" "tsx" "html" "css" ];
+    jvm = [ "java" "kotlin" "clojure" "scala" ];
+    dotnet = [ "c_sharp" ];
+    ruby = [ "ruby" ];
+    php = [ "php" ];
+    functional = [ "haskell" "ocaml" "elixir" "erlang" "commonlisp" ];
+    misc = [ "julia" "dart" "nim" ];
+    config = [ "bash" "yaml" "toml" "dockerfile" "sql" ];
+  };
+
+  pick = set: lib.unique (lib.concatMap (name: set.${name} or [ ]) vars.languages);
+
+  parsers = [
+    "nix"
+    "lua"
+    "vim"
+    "vimdoc"
+    "query"
+    "markdown"
+    "markdown_inline"
+    "json"
+    "regex"
+    "diff"
+    "gitcommit"
+  ]
+  ++ pick grammars;
 in
 {
   programs.neovim = {
@@ -50,7 +176,7 @@ in
       toggleterm-nvim
       trouble-nvim
 
-      nvim-treesitter.withAllGrammars
+      (nvim-treesitter.withPlugins (p: map (name: p.${name}) (lib.unique parsers)))
       nvim-treesitter-context
       nvim-treesitter-textobjects
 
@@ -77,85 +203,21 @@ in
       nvim-nio
     ];
 
-    extraPackages = with pkgs; [
-      clang-tools
-      cmake-language-server
-      cmake-format
-      bear
-
-      rust-analyzer
-      rustfmt
-
-      gopls
-      gofumpt
-      gotools
-      delve
-
-      zig
-      zls
-
-      pyright
-      ruff
-
-      typescript-language-server
-      vscode-langservers-extracted
-      tailwindcss-language-server
-      prettier
-
-      jdt-language-server
-      kotlin-language-server
-      google-java-format
-      ktlint
-      clojure-lsp
-      cljfmt
-
-      csharp-ls
-      csharpier
-      netcoredbg
-
-      ruby-lsp
-      rubocop
-      phpactor
-      phpPackages.php-cs-fixer
-      lua-language-server
-      stylua
-
-      haskell-language-server
-      ormolu
-      ocamlPackages.ocaml-lsp
-      ocamlformat
-      beamPackages.elixir
-      elixir-ls
-
-      dart
-      nim
-      nimlangserver
-
-      nixd
-      nixfmt
-
-      bash-language-server
-      shellcheck
-      shfmt
-      yaml-language-server
-      taplo
-      marksman
-      sqlfluff
-      dockerfile-language-server
-
-      gdb
-
-      git
-      lazygit
-      ripgrep
-      fd
-      xclip
-      wl-clipboard
-    ];
+    extraPackages =
+      pick tools
+      ++ (with pkgs; [
+        nixd
+        nixfmt
+        git
+        lazygit
+        ripgrep
+        fd
+        xclip
+      ]);
 
     initLua = ''
       vim.g.rice_palette = ${lib.generators.toLua { } theme.ash}
-      vim.g.rice_debugpy_python = "${debugpy}/bin/python"
+      ${lib.optionalString (has "python") ''vim.g.rice_debugpy_python = "${debugpy}/bin/python"''}
       require("rice")
     '';
   };

@@ -1,5 +1,10 @@
 # user.name and user.email are left out on purpose, set them with `git config --global`
-{ theme, ... }:
+{
+  theme,
+  pkgs,
+  lib,
+  ...
+}:
 {
   programs.git = {
     enable = true;
@@ -14,6 +19,19 @@
     ];
 
     settings = {
+      # gh hands git the token. the leading "!" lets `gh auth login` recognise it
+      # and skip writing to git config
+      credential =
+        let
+          helper = [
+            ""
+            "!${pkgs.gh}/bin/gh auth git-credential"
+          ];
+        in
+        {
+          "https://github.com".helper = helper;
+          "https://gist.github.com".helper = helper;
+        };
       init.defaultBranch = "main";
       pull.rebase = true;
       push.autoSetupRemote = true;
@@ -27,6 +45,12 @@
       help.autocorrect = "prompt";
     };
   };
+
+  # ~/.config/git/config is a read-only link into the store.
+  # once this file exists, `git config --global` writes here instead
+  home.activation.writableGitconfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${pkgs.coreutils}/bin/touch "$HOME/.gitconfig"
+  '';
 
   programs.delta = {
     enable = true;

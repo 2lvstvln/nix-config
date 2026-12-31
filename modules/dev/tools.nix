@@ -48,16 +48,11 @@ let
 
     database = [
       sqlite
-      postgresql
     ];
 
     network = [
       curl
       wget
-      httpie
-      grpcurl
-      protobuf
-      buf
       nmap
       mtr
       dig
@@ -72,7 +67,6 @@ let
       yq-go
       tree
       tldr
-      htop
       ncdu
       lsof
       tmux

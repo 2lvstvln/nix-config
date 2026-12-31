@@ -1,0 +1,8 @@
+VARYING vec3 vN;
+VARYING vec3 vV;
+void MAIN()
+{
+    vN = normalize(NORMAL_MATRIX * NORMAL);
+    vV = CAMERA_POSITION - (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+    POSITION = MODELVIEWPROJECTION_MATRIX * vec4(VERTEX, 1.0);
+}

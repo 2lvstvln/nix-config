@@ -61,7 +61,7 @@ in
         hide_duplicate_count = false;
 
         enable_recursive_icon_lookup = true;
-        icon_theme = "breeze-dark, breeze, hicolor";
+        icon_theme = "Papirus-Dark, hicolor";
         icon_position = "left";
         min_icon_size = 32;
         max_icon_size = 48;

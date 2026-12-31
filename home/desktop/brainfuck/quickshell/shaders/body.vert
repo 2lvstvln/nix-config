@@ -1,0 +1,6 @@
+VARYING vec3 vP;
+void MAIN()
+{
+    vP = VERTEX;
+    POSITION = MODELVIEWPROJECTION_MATRIX * vec4(VERTEX, 1.0);
+}

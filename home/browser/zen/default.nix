@@ -2,6 +2,7 @@
   lib,
   vars,
   theme,
+  zen-browser,
   ...
 }:
 let
@@ -34,14 +35,15 @@ let
   '';
 in
 {
-  programs.firefox = {
+  imports = [ zen-browser.homeModules.beta ];
+
+  programs.zen-browser = {
     enable = true;
 
     policies = {
       DisableTelemetry = true;
       DisableFirefoxStudies = true;
       DisableFeedbackCommands = true;
-      DisableProfileImport = true;
       DontCheckDefaultBrowser = true;
       NoDefaultBookmarks = true;
       OverrideFirstRunPage = "";
@@ -95,15 +97,9 @@ in
         "svg.context-properties.content.enabled" = true;
         "layout.css.has-selector.enabled" = true;
 
-        "browser.compactmode.show" = true;
-        "browser.uidensity" = 1;
-        "browser.tabs.inTitlebar" = 0;
         "browser.toolbars.bookmarks.visibility" = "never";
-        "browser.theme.toolbar-theme" = 0;
-        "browser.theme.content-theme" = 0;
         "ui.systemUsesDarkTheme" = 1;
 
-        "browser.tabs.tabmanager.enabled" = false;
         "browser.urlbar.suggest.topsites" = false;
         "browser.urlbar.suggest.trending" = false;
         "browser.urlbar.suggest.quicksuggest.sponsored" = false;
@@ -150,6 +146,9 @@ in
 
         "dom.ipc.processCount" = 4;
         "browser.tabs.unloadOnLowMemory" = true;
+        # no hidden preloaded new tab, fewer back/forward pages kept in ram
+        "browser.newtab.preload" = false;
+        "browser.sessionhistory.max_total_viewers" = 2;
         "browser.sessionstore.interval" = 60000;
         "media.ffmpeg.vaapi.enabled" = true;
         "general.smoothScroll" = true;
@@ -206,8 +205,7 @@ in
         };
       };
 
-      userChrome = builtins.readFile ./chrome/userChrome.css;
-      userContent = builtins.readFile ./chrome/userContent.css + startPageCss;
+      userContent = builtins.readFile ./userContent.css + startPageCss;
     };
   };
 }

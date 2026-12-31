@@ -1,4 +1,10 @@
-{ pkgs, lib, ... }:
+# the groups that get installed are picked by vars.languages in flake.nix
+{
+  pkgs,
+  lib,
+  vars,
+  ...
+}:
 let
   groups = with pkgs; {
     cpp = [
@@ -41,14 +47,11 @@ let
       clippy
       rust-analyzer
       bacon
-      cargo-watch
       cargo-edit
       cargo-audit
       cargo-expand
       cargo-nextest
-      cargo-outdated
       cargo-flamegraph
-      sccache
     ];
 
     go = [
@@ -91,7 +94,6 @@ let
       ))
       uv
       ruff
-      black
       mypy
       pyright
     ];
@@ -99,9 +101,6 @@ let
     web = [
       nodejs
       pnpm
-      yarn
-      bun
-      deno
       typescript
       typescript-language-server
       vscode-langservers-extracted
@@ -126,12 +125,19 @@ let
       dotnet-sdk
     ];
 
-    scripting = [
+    ruby = [
       ruby
       rubocop
+    ];
+
+    php = [
       php
       phpPackages.composer
-      perl
+    ];
+
+    perl = [ perl ];
+
+    lua = [
       lua5_4
       luajit
       luarocks
@@ -181,24 +187,7 @@ let
       nixd
     ];
   };
-
-  enable = [
-    "cpp"
-    "asm"
-    "rust"
-    "go"
-    "zig"
-    "python"
-    "web"
-    "jvm"
-    "dotnet"
-    "scripting"
-    "functional"
-    "misc"
-    "wasm"
-    "config"
-  ];
 in
 {
-  environment.systemPackages = lib.concatMap (name: groups.${name}) enable;
+  environment.systemPackages = lib.concatMap (name: groups.${name}) vars.languages;
 }

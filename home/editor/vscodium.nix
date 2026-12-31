@@ -2,6 +2,7 @@
   pkgs,
   lib,
   theme,
+  vars,
   ...
 }:
 let
@@ -19,44 +20,55 @@ let
     "--query-driver=/nix/store/*-gcc-wrapper-*/bin/*,/nix/store/*-clang-wrapper-*/bin/*,/run/current-system/sw/bin/*"
   ];
 
+  has = name: lib.elem name vars.languages;
+
+  # per entry of vars.languages
+  byLanguage = {
+    cpp = [
+      "llvm-vs-code-extensions.vscode-clangd"
+      "vadimcn.vscode-lldb"
+      "ms-vscode.cmake-tools"
+      "twxs.cmake"
+      "ms-vscode.hexeditor"
+    ];
+    asm = [ "ms-vscode.hexeditor" ];
+    rust = [ "rust-lang.rust-analyzer" ];
+    go = [ "golang.go" ];
+    zig = [ "ziglang.vscode-zig" ];
+    python = [
+      "ms-pyright.pyright"
+      "charliermarsh.ruff"
+    ];
+    web = [
+      "esbenp.prettier-vscode"
+      "dbaeumer.vscode-eslint"
+      "bradlc.vscode-tailwindcss"
+    ];
+    jvm = [
+      "redhat.java"
+      "vscjava.vscode-java-debug"
+    ];
+    ruby = [ "shopify.ruby-lsp" ];
+    lua = [ "sumneko.lua" ];
+    functional = [
+      "haskell.haskell"
+      "ocamllabs.ocaml-platform"
+      "elixir-lsp.vscode-elixir-ls"
+    ];
+    misc = [ "dart-code.dart-code" ];
+    config = [
+      "timonwong.shellcheck"
+      "foxundermoon.shell-format"
+      "tamasfe.even-better-toml"
+      "redhat.vscode-yaml"
+      "ms-azuretools.vscode-docker"
+    ];
+  };
+
   # ids missing from nixpkgs are skipped
   extensionIds = [
-    "llvm-vs-code-extensions.vscode-clangd"
-    "vadimcn.vscode-lldb"
-    "ms-vscode.cmake-tools"
-    "twxs.cmake"
-    "ms-vscode.hexeditor"
-
-    "rust-lang.rust-analyzer"
-    "golang.go"
-    "ziglang.vscode-zig"
-
-    "ms-pyright.pyright"
-    "charliermarsh.ruff"
-
-    "esbenp.prettier-vscode"
-    "dbaeumer.vscode-eslint"
-    "bradlc.vscode-tailwindcss"
-
-    "redhat.java"
-    "vscjava.vscode-java-debug"
-
-    "shopify.ruby-lsp"
-    "sumneko.lua"
-
-    "haskell.haskell"
-    "ocamllabs.ocaml-platform"
-    "elixir-lsp.vscode-elixir-ls"
-
-    "dart-code.dart-code"
-
     "jnoortheen.nix-ide"
     "mkhl.direnv"
-    "timonwong.shellcheck"
-    "foxundermoon.shell-format"
-    "tamasfe.even-better-toml"
-    "redhat.vscode-yaml"
-    "ms-azuretools.vscode-docker"
     "yzhang.markdown-all-in-one"
     "davidanson.vscode-markdownlint"
 
@@ -68,7 +80,8 @@ let
 
     "catppuccin.catppuccin-vsc"
     "catppuccin.catppuccin-vsc-icons"
-  ];
+  ]
+  ++ lib.unique (lib.concatMap (name: byLanguage.${name} or [ ]) vars.languages);
 
   extensions = lib.filter (e: e != null) (
     map (id: lib.attrByPath (lib.splitString "." id) null pkgs.vscode-extensions) extensionIds
@@ -214,11 +227,9 @@ in
         "terminal.integrated.scrollback" = 10000;
         "terminal.integrated.cursorBlinking" = true;
 
-        "clangd.path" = "${pkgs.clang-tools}/bin/clangd";
         "clangd.arguments" = clangdArgs;
         "clangd.checkUpdates" = false;
         "clangd.detectExtensionConflicts" = false;
-        "cmake.cmakePath" = "${pkgs.cmake}/bin/cmake";
         "cmake.generator" = "Ninja";
         "cmake.configureOnOpen" = false;
 
@@ -228,10 +239,7 @@ in
 
         "python.analysis.typeCheckingMode" = "basic";
         "python.analysis.autoImportCompletions" = true;
-        "ruff.path" = [ "${pkgs.ruff}/bin/ruff" ];
 
-        "zig.path" = "${pkgs.zig}/bin/zig";
-        "zig.zls.path" = "${pkgs.zls}/bin/zls";
 
         "haskell.manageHLS" = "PATH";
 
@@ -240,11 +248,21 @@ in
         "nix.serverSettings".nixd.formatting.command = [ "${pkgs.nixfmt}/bin/nixfmt" ];
         "direnv.restart.automatic" = true;
 
-        "shellcheck.executablePath" = "${pkgs.shellcheck}/bin/shellcheck";
-
         "telemetry.telemetryLevel" = "off";
         "redhat.telemetry.enabled" = false;
         "extensions.ignoreRecommendations" = true;
+      }
+      // lib.optionalAttrs (has "cpp") {
+        "clangd.path" = "${pkgs.clang-tools}/bin/clangd";
+        "cmake.cmakePath" = "${pkgs.cmake}/bin/cmake";
+      }
+      // lib.optionalAttrs (has "python") { "ruff.path" = [ "${pkgs.ruff}/bin/ruff" ]; }
+      // lib.optionalAttrs (has "zig") {
+        "zig.path" = "${pkgs.zig}/bin/zig";
+        "zig.zls.path" = "${pkgs.zls}/bin/zls";
+      }
+      // lib.optionalAttrs (has "config") {
+        "shellcheck.executablePath" = "${pkgs.shellcheck}/bin/shellcheck";
       }
       // formatters;
     };

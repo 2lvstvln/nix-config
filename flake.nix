@@ -1,5 +1,5 @@
 {
-  description = "nixos + home manager: dwm, liquid glass rice";
+  description = "nixos + home manager: dwm, lean";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -13,6 +13,14 @@
       url = "github:uiriansan/SilentSDDM";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+      };
+    };
   };
 
   outputs =
@@ -20,6 +28,7 @@
       nixpkgs,
       home-manager,
       silentSDDM,
+      zen-browser,
       ...
     }:
     let
@@ -34,8 +43,21 @@
           "Notes"
         ];
         # no extension, dwm and firefox try .jpg and .png
-        wallpaper = "${home}/Pictures/wallpaper/wallpaper4";
+        wallpaper = "${home}/Pictures/Wallpapers/wallpaperbeck";
         keep = "--keep 3 --keep-since 7d";
+        # picom: blur, transparency, rounded corners. costs ram and gpu, true brings it back
+        glass = false;
+        # compilers, neovim lsp and vscodium extensions all follow this list.
+        # off by default: go zig jvm dotnet ruby php perl functional misc wasm
+        languages = [
+          "cpp"
+          "asm"
+          "rust"
+          "python"
+          "web"
+          "lua"
+          "config"
+        ];
       };
 
       theme = import ./theme.nix;
@@ -54,7 +76,7 @@
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "bak";
-              extraSpecialArgs = { inherit vars theme; };
+              extraSpecialArgs = { inherit vars theme zen-browser; };
               users.${vars.username} = import ./home;
             };
           }

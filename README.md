@@ -6,7 +6,7 @@ nixos + home manager untuk host `schizophrenic`, user `xicseism`.
 
 ```
 nix-config/
-├── flake.nix                       # pintu masuk, variabel user, host, wallpaper ada di sini
+├── flake.nix                       # pintu masuk, variabel user, host, wallpaper, daftar bahasa
 ├── flake.lock                      # versi input yang dikunci
 ├── theme.nix                       # satu-satunya sumber warna dan opacity
 │
@@ -22,6 +22,7 @@ nix-config/
 │   │   ├── boot.nix                # grub dan kernel
 │   │   ├── nix.nix                 # setting nix, gc, nh
 │   │   ├── performance.nix         # ram, zram, sysctl, earlyoom
+│   │   ├── lean.nix                # matikan yang jarang dipakai biar ram dan boot enteng
 │   │   ├── users.nix               # user dan grup
 │   │   ├── audio.nix               # pipewire
 │   │   └── virtualisation.nix      # libvirt dan podman
@@ -31,6 +32,8 @@ nix-config/
 │   │   │   ├── default.nix         # build dwm dan autostart
 │   │   │   ├── config.h            # keybind dan layout
 │   │   │   └── status.nix          # isi bar kanan: volume, baterai, jam
+│   │   ├── plasma.nix              # kde plasma 6, sesi kedua selain dwm
+│   │   ├── brainfuck.nix           # hyprland + quickshell, sesi ketiga
 │   │   ├── picom.nix               # blur dan transparansi
 │   │   ├── sddm.nix                # login screen
 │   │   ├── fonts.nix               # font
@@ -52,7 +55,8 @@ nix-config/
 │   ├── terminal/
 │   │   └── alacritty.nix
 │   ├── desktop/
-│   │   └── rofi.nix                # launcher
+│   │   ├── rofi.nix                # launcher
+│   │   └── brainfuck/              # rice: quickshell, config hypr
 │   ├── notifications/
 │   │   └── dunst.nix
 │   ├── apps/
@@ -60,7 +64,7 @@ nix-config/
 │   │   ├── mpv.nix                 # decode video lewat gpu
 │   │   └── qbittorrent.nix         # tema qbittorrent
 │   ├── browser/
-│   │   └── firefox/                # policy, pengaturan, userChrome dan userContent
+│   │   └── zen/                    # zen browser: policy, pengaturan, userContent
 │   ├── editor/
 │   │   ├── neovim/                 # plugin lewat nix, konfigurasi lua di lua/rice
 │   │   ├── vscodium.nix

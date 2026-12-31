@@ -24,6 +24,8 @@ let
   status = import ./status.nix { inherit pkgs; };
 in
 {
+  services.displayManager.defaultSession = "none+dwm";
+
   services.xserver = {
     windowManager.dwm = {
       enable = true;

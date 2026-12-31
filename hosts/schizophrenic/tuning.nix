@@ -41,6 +41,9 @@
       PLATFORM_PROFILE_ON_BAT = "balanced";
       PCIE_ASPM_ON_BAT = "powersave";
       USB_AUTOSUSPEND = 1;
+      # plugged in most of the day? uncomment to stop charging at 80% and age the battery slower,
+      # then check with `sudo tlp-stat -b` that this model supports it
+      # STOP_CHARGE_THRESH_BAT0 = 80;
       # tlp turns this on by default on battery
       WIFI_PWR_ON_AC = "off";
       WIFI_PWR_ON_BAT = "off";

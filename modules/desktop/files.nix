@@ -1,17 +1,10 @@
 { pkgs, ... }:
 {
-  environment.systemPackages =
-    (with pkgs.kdePackages; [
-      dolphin
-      kio-extras
-      kio-fuse
-      breeze-icons
-    ])
-    ++ [
-      pkgs.nautilus
-      pkgs.libmtp
-      pkgs.ffmpegthumbnailer
-    ];
+  environment.systemPackages = with pkgs; [
+    nautilus
+    libmtp
+    ffmpegthumbnailer
+  ];
 
   services.gnome.sushi.enable = true;
   programs.nautilus-open-any-terminal = {

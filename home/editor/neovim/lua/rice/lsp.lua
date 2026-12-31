@@ -134,39 +134,44 @@ vim.lsp.config("yamlls", {
   end,
 })
 
-vim.lsp.enable({
-  "clangd",
-  "cmake",
-  "rust_analyzer",
-  "gopls",
-  "zls",
-  "ts_ls",
-  "eslint",
-  "html",
-  "cssls",
-  "jsonls",
-  "tailwindcss",
-  "pyright",
-  "ruff",
-  "lua_ls",
-  "ruby_lsp",
-  "phpactor",
-  "jdtls",
-  "kotlin_language_server",
-  "clojure_lsp",
-  "csharp_ls",
-  "hls",
-  "ocamllsp",
-  "elixirls",
-  "dartls",
-  "nim_langserver",
-  "nixd",
-  "bashls",
-  "yamlls",
-  "taplo",
-  "marksman",
-  "dockerls",
-})
+-- server = binary. only the installed ones start, so this follows vars.languages
+-- and also picks up servers that a project devshell brings in
+local servers = {
+  clangd = "clangd",
+  cmake = "cmake-language-server",
+  rust_analyzer = "rust-analyzer",
+  gopls = "gopls",
+  zls = "zls",
+  ts_ls = "typescript-language-server",
+  eslint = "vscode-eslint-language-server",
+  html = "vscode-html-language-server",
+  cssls = "vscode-css-language-server",
+  jsonls = "vscode-json-language-server",
+  tailwindcss = "tailwindcss-language-server",
+  pyright = "pyright-langserver",
+  ruff = "ruff",
+  lua_ls = "lua-language-server",
+  ruby_lsp = "ruby-lsp",
+  phpactor = "phpactor",
+  jdtls = "jdtls",
+  kotlin_language_server = "kotlin-language-server",
+  clojure_lsp = "clojure-lsp",
+  csharp_ls = "csharp-ls",
+  hls = "haskell-language-server-wrapper",
+  ocamllsp = "ocamllsp",
+  elixirls = "elixir-ls",
+  dartls = "dart",
+  nim_langserver = "nimlangserver",
+  nixd = "nixd",
+  bashls = "bash-language-server",
+  yamlls = "yaml-language-server",
+  taplo = "taplo",
+  marksman = "marksman",
+  dockerls = "docker-langserver",
+}
+for name, bin in pairs(servers) do
+  if vim.fn.executable(bin) == 1 then vim.lsp.enable(name) end
+end
 
 local function switch_source_header(bufnr)
   local client = vim.lsp.get_clients({ bufnr = bufnr, name = "clangd" })[1]

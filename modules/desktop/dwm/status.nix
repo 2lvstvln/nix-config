@@ -7,6 +7,8 @@ pkgs.writeShellScript "dwm-status" ''
   # usr1 means "redraw now": cut the nap short and skip the next one
   trap 'poke=1; kill $nap 2>/dev/null' USR1
 
+  warned=
+
   while true; do
     poke=
 
@@ -20,8 +22,18 @@ pkgs.writeShellScript "dwm-status" ''
     bat=""
     for b in /sys/class/power_supply/BAT*; do
       [ -r "$b/capacity" ] || continue
-      bat="  bat $(<"$b/capacity")%"
-      [ "$(<"$b/status")" = Charging ] && bat="$bat+"
+      cap=$(<"$b/capacity")
+      state=$(<"$b/status")
+      bat="  bat $cap%"
+      [ "$state" = Charging ] && bat="$bat+"
+
+      # warn once per discharge
+      if [ "$state" = Discharging ] && [ "$cap" -le 15 ]; then
+        [ -n "$warned" ] || ${pkgs.libnotify}/bin/notify-send -u critical "baterai $cap%" "colok charger"
+        warned=1
+      else
+        warned=
+      fi
       break
     done
 
